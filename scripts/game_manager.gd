@@ -6,6 +6,11 @@ signal round_finished(result: Dictionary)
 const CARD_SCENE: PackedScene = preload("res://scenes/Card3D.tscn")
 const TABLE_SCENE: PackedScene = preload("res://scenes/PinakiTable.tscn")
 const ROOM_SCENE: PackedScene = preload("res://scenes/LavenderLoungeRoom.tscn")
+const PINAKI_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/PinakiCharacter.tscn")
+const LILA_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/LilaCharacter.tscn")
+const BRUNO_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/BrunoCharacter.tscn")
+const OLLIE_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/OllieCharacter.tscn")
+const MISTY_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/MistyCharacter.tscn")
 const MIRA_SCENE: PackedScene = preload("res://scenes/characters/Mira.tscn")
 const LUMO_SCENE: PackedScene = preload("res://scenes/characters/Lumo.tscn")
 const PIKO_SCENE: PackedScene = preload("res://scenes/characters/Piko.tscn")
@@ -21,6 +26,7 @@ const MOCK_LOBBY_MANAGER_SCRIPT: GDScript = preload("res://scripts/session/mock_
 const BOT_AI_SCRIPT: GDScript = preload("res://scripts/bot_ai.gd")
 const AUDIO_MANAGER_SCRIPT: GDScript = preload("res://scripts/audio/audio_manager.gd")
 const SUIT_ICON_SCRIPT: GDScript = preload("res://scripts/ui/suit_icon.gd")
+const CHARACTER_PROFILE_SCRIPT: GDScript = preload("res://resources/characters/character_profile.gd")
 const RELEASE_CANDIDATE_VERSION: String = "Release Candidate v1"
 const DEBUG_CAMERA_LOGS: bool = false
 
@@ -4860,11 +4866,18 @@ func _build_player_primitive(parent: Node3D, _color: Color, hidden_local_player:
 	var character := scene.instantiate() as Node3D
 	character.name = "PinakiCharacter_%s" % String(profile["name"])
 	parent.add_child(character)
-	_clear_children(character)
 	character.add_to_group("pinaki_characters")
 	character.set_meta("character_kind", String(profile["name"]))
 	character.set_meta("base_position", character.position)
 	character.set_meta("base_rotation", character.rotation_degrees)
+	if bool(profile.get("uses_character_controller", false)):
+		_build_character_chair(character)
+		if character.has_method("setup_from_profile"):
+			character.call("setup_from_profile", _character_profile_resource(profile))
+		if character.has_method("play_animation"):
+			character.call("play_animation", "seated_idle")
+		return
+	_clear_children(character)
 	_build_character_chair(character)
 	_build_character_rig(character, profile)
 	_apply_character_pose(character, "seated_idle", 0.0)
@@ -4872,47 +4885,120 @@ func _build_player_primitive(parent: Node3D, _color: Color, hidden_local_player:
 func _character_profile(variant_index: int) -> Dictionary:
 	var profiles: Array[Dictionary] = [
 		{
-			"name": "Mira",
-			"scene": MIRA_SCENE,
-			"color": Color("#f7c6d7"),
-			"head_scale": Vector3(1.0, 0.98, 0.96),
-			"body_scale": Vector3(0.92, 0.92, 0.92),
-			"arm_length": 0.48,
-			"body_height": 0.58,
-			"posture": Vector3(-2.0, 0.0, 0.0),
+			"name": "Pinaki",
+			"display_name": "Pinaki",
+			"character_id": "pinaki",
+			"scene": PINAKI_CHARACTER_SCENE,
+			"uses_character_controller": true,
+			"body_color": Color("#8f69d9"),
+			"secondary_body_color": Color("#b79bea"),
+			"accent_color": Color("#ffd166"),
+			"cheek_color": Color("#ffb6c9"),
+			"eye_color": Color("#24122b"),
+			"card_color": Color("#432448"),
+			"card_accent_color": Color("#f2c268"),
+			"personality_type": "playful",
+			"idle_animation_style": "bouncy",
+			"reaction_style": "sparkly",
+			"win_animation_style": "wing_cheer",
+			"lose_animation_style": "soft_droop",
 		},
 		{
-			"name": "Lumo",
-			"scene": LUMO_SCENE,
-			"color": Color("#bfd8f7"),
-			"head_scale": Vector3(0.82, 1.16, 0.82),
-			"body_scale": Vector3(0.74, 1.08, 0.78),
-			"arm_length": 0.64,
-			"body_height": 0.68,
-			"posture": Vector3(-6.0, 0.0, 0.0),
+			"name": "Lila",
+			"display_name": "Lila",
+			"character_id": "lila",
+			"scene": LILA_CHARACTER_SCENE,
+			"uses_character_controller": true,
+			"body_color": Color("#f6e7f1"),
+			"secondary_body_color": Color("#d1b3e6"),
+			"accent_color": Color("#a88bc7"),
+			"cheek_color": Color("#ffc7d5"),
+			"eye_color": Color("#2b1830"),
+			"card_color": Color("#432448"),
+			"card_accent_color": Color("#f2c268"),
+			"personality_type": "supportive",
+			"idle_animation_style": "gentle",
+			"reaction_style": "soft_cheer",
+			"win_animation_style": "happy_bounce",
+			"lose_animation_style": "small_sigh",
 		},
 		{
-			"name": "Piko",
-			"scene": PIKO_SCENE,
-			"color": Color("#c9e7c5"),
-			"head_scale": Vector3(1.04, 0.92, 0.96),
-			"body_scale": Vector3(1.08, 0.78, 1.06),
-			"arm_length": 0.45,
-			"body_height": 0.5,
-			"posture": Vector3(-10.0, 0.0, 0.0),
+			"name": "Bruno",
+			"display_name": "Bruno",
+			"character_id": "bruno",
+			"scene": BRUNO_CHARACTER_SCENE,
+			"uses_character_controller": true,
+			"body_color": Color("#d09a6b"),
+			"secondary_body_color": Color("#5f3a31"),
+			"accent_color": Color("#b084cc"),
+			"cheek_color": Color("#e0b6a1"),
+			"eye_color": Color("#2b1830"),
+			"card_color": Color("#432448"),
+			"card_accent_color": Color("#f2c268"),
+			"personality_type": "confident",
+			"idle_animation_style": "steady",
+			"reaction_style": "proud_nod",
+			"win_animation_style": "victory_card",
+			"lose_animation_style": "grumpy_sigh",
 		},
 		{
-			"name": "Soli",
-			"scene": SOLI_SCENE,
-			"color": Color("#ffe7a3"),
-			"head_scale": Vector3(0.94, 0.9, 0.92),
-			"body_scale": Vector3(0.86, 1.0, 0.86),
-			"arm_length": 0.52,
-			"body_height": 0.62,
-			"posture": Vector3(3.0, 0.0, 0.0),
+			"name": "Ollie",
+			"display_name": "Ollie",
+			"character_id": "ollie",
+			"scene": OLLIE_CHARACTER_SCENE,
+			"uses_character_controller": true,
+			"body_color": Color("#8fc77a"),
+			"secondary_body_color": Color("#d7e8a0"),
+			"accent_color": Color("#6aa15a"),
+			"cheek_color": Color("#f8c6d5"),
+			"eye_color": Color("#2b1830"),
+			"card_color": Color("#432448"),
+			"card_accent_color": Color("#f2c268"),
+			"personality_type": "smart",
+			"idle_animation_style": "observant",
+			"reaction_style": "glasses_wiggle",
+			"win_animation_style": "pleased_bounce",
+			"lose_animation_style": "thoughtful_slump",
+		},
+		{
+			"name": "Misty",
+			"display_name": "Misty",
+			"character_id": "misty",
+			"scene": MISTY_CHARACTER_SCENE,
+			"uses_character_controller": true,
+			"body_color": Color("#3d3346"),
+			"secondary_body_color": Color("#6f4a88"),
+			"accent_color": Color("#ffc968"),
+			"cheek_color": Color("#a66a78"),
+			"eye_color": Color("#ffc968"),
+			"card_color": Color("#432448"),
+			"card_accent_color": Color("#f2c268"),
+			"personality_type": "calm",
+			"idle_animation_style": "quiet",
+			"reaction_style": "slow_blink",
+			"win_animation_style": "tiny_smile",
+			"lose_animation_style": "sleepy_sigh",
 		},
 	]
 	return profiles[variant_index % profiles.size()]
+
+func _character_profile_resource(profile: Dictionary) -> Resource:
+	var resource: Resource = CHARACTER_PROFILE_SCRIPT.new()
+	resource.set("display_name", String(profile.get("display_name", profile.get("name", "Pinaki"))))
+	resource.set("character_id", String(profile.get("character_id", "pinaki")))
+	resource.set("body_color", profile.get("body_color", Color("#8f69d9")))
+	resource.set("secondary_body_color", profile.get("secondary_body_color", Color("#b79bea")))
+	resource.set("accent_color", profile.get("accent_color", Color("#ffd166")))
+	resource.set("cheek_color", profile.get("cheek_color", Color("#ffb6c9")))
+	resource.set("eye_color", profile.get("eye_color", Color("#24122b")))
+	resource.set("card_color", profile.get("card_color", Color("#432448")))
+	resource.set("card_accent_color", profile.get("card_accent_color", Color("#f2c268")))
+	resource.set("personality_type", String(profile.get("personality_type", "playful")))
+	resource.set("idle_animation_style", String(profile.get("idle_animation_style", "bouncy")))
+	resource.set("reaction_style", String(profile.get("reaction_style", "sparkly")))
+	resource.set("win_animation_style", String(profile.get("win_animation_style", "wing_cheer")))
+	resource.set("lose_animation_style", String(profile.get("lose_animation_style", "soft_droop")))
+	return resource
 
 func _build_character_chair(parent: Node3D) -> void:
 	var chair_material: StandardMaterial3D = _material(Color("#6b4772"), Color.BLACK, 0.0)
@@ -5119,7 +5205,10 @@ func _play_character_animation(seat_index: int, animation_name: String) -> void:
 	var character: Node3D = _character_node_for_seat(seat_index)
 	if character == null:
 		return
-	_apply_character_pose(character, animation_name, 0.14)
+	if character.has_method("play_animation"):
+		character.call("play_animation", animation_name)
+	else:
+		_apply_character_pose(character, animation_name, 0.14)
 	var hold_time: float = 0.28
 	if animation_name == "victory" or animation_name == "defeat":
 		hold_time = 1.1
@@ -5129,7 +5218,10 @@ func _play_character_animation(seat_index: int, animation_name: String) -> void:
 	get_tree().create_timer(hold_time).timeout.connect(func() -> void:
 		var live_character: Node3D = character_ref.get_ref() as Node3D
 		if live_character != null:
-			_apply_character_pose(live_character, "seated_idle", 0.18)
+			if live_character.has_method("play_animation"):
+				live_character.call("play_animation", "seated_idle")
+			else:
+				_apply_character_pose(live_character, "seated_idle", 0.18)
 	)
 
 func _apply_character_pose(character: Node3D, pose_name: String, duration: float) -> void:
