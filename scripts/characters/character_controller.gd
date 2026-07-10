@@ -278,7 +278,7 @@ func _add_face(parent: Node3D, id: String) -> void:
 func _add_held_card_fan(parent: Node3D, id: String) -> void:
 	var cards_root := Node3D.new()
 	cards_root.name = "HeldCards"
-	cards_root.position = Vector3(0.0, 0.43, -0.48)
+	cards_root.position = Vector3(0.0, 0.40, -0.5)
 	cards_root.rotation_degrees = Vector3(-68.0, 0.0, 0.0)
 	parent.add_child(cards_root)
 	parts["held_cards"] = cards_root
@@ -338,6 +338,10 @@ func _make_material(color: Color, emission_color: Color, emission_energy: float)
 	material.albedo_color = color
 	material.roughness = 0.86
 	material.metallic = 0.0
+	if character_id == "misty" and color.get_luminance() < 0.25:
+		material.rim_enabled = true
+		material.rim = 0.18
+		material.rim_tint = 0.42
 	if emission_energy > 0.0:
 		material.emission_enabled = true
 		material.emission = emission_color

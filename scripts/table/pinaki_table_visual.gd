@@ -33,14 +33,14 @@ func _build_materials() -> void:
 	mat_felt = _material(Color("#3f2457"), Color.BLACK, 0.0)
 	mat_felt_dark = _material(Color("#2d183d"), Color.BLACK, 0.0)
 	mat_base = _material(Color("#24162f"), Color.BLACK, 0.0)
-	mat_gold = _material(Color("#f2c268"), Color("#f2c268"), 0.08)
-	mat_gold_glow = _material(Color("#ffd984"), Color("#f2c268"), 0.22)
+	mat_gold = _material(Color("#ffc857"), Color("#ffc857"), 0.08)
+	mat_gold_glow = _material(Color("#ffde8a"), Color("#ffc857"), 0.22)
 	mat_zone = _material(Color(0.93, 0.85, 0.98, 0.26), Color.BLACK, 0.0)
 	mat_zone_team_a = _material(Color(0.98, 0.78, 0.86, 0.24), Color.BLACK, 0.0)
 	mat_zone_team_b = _material(Color(0.76, 0.86, 0.98, 0.24), Color.BLACK, 0.0)
 	mat_cream = _material(Color("#fff4e6"), Color.BLACK, 0.0)
-	mat_card_back = _material(Color("#2d183d"), Color("#f2c268"), 0.045)
-	mat_token_face = _material(Color("#6b3c73"), Color("#f2c268"), 0.12)
+	mat_card_back = _material(Color("#2d183d"), Color("#ffc857"), 0.045)
+	mat_token_face = _material(Color("#6b3c73"), Color("#ffc857"), 0.12)
 	mat_coffee = _material(Color("#4b2b24"), Color.BLACK, 0.0)
 	mat_purple_glass = _material(Color("#70417a"), Color("#b879d6"), 0.08)
 	mat_plant_green = _material(Color("#8eb879"), Color.BLACK, 0.0)
@@ -145,7 +145,7 @@ func _add_card_shoe(origin: Vector3) -> void:
 
 func _add_dealer_token(token_position: Vector3) -> void:
 	var token := _add_cylinder("PinakiDealerToken", token_position, 0.17, 0.035, mat_token_face, 36)
-	_add_token_label(token, "P", Vector3(0.0, 0.03, 0.0), 24, Color("#f2c268"))
+	_add_token_label(token, "P", Vector3(0.0, 0.03, 0.0), 24, Color("#ffc857"))
 	_add_torus("PinakiDealerTokenGoldRim", token_position + Vector3(0.0, 0.025, 0.0), 0.155, 0.175, mat_gold, 48)
 
 func _add_round_timer_prop(timer_position: Vector3) -> void:
@@ -166,7 +166,7 @@ func _add_menu_card(menu_position: Vector3, yaw_degrees: float) -> void:
 	card.rotation_degrees = Vector3(0.0, yaw_degrees, 0.0)
 	var trim := _add_box("TableDressingMenuGoldRule", menu_position + Vector3(0.0, 0.012, -0.13), Vector3(0.22, 0.008, 0.018), mat_gold)
 	trim.rotation_degrees = card.rotation_degrees
-	_add_token_label(card, "7", Vector3(0.0, 0.016, 0.02), 22, Color("#f2c268"))
+	_add_token_label(card, "7", Vector3(0.0, 0.016, 0.02), 22, Color("#ffc857"))
 
 func _add_flower_vase(origin: Vector3) -> void:
 	var vase := _add_cylinder("TableDressingFlowerVase", origin + Vector3(0.0, 0.065, 0.0), 0.09, 0.13, mat_purple_glass, 18)

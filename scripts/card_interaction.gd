@@ -3,6 +3,13 @@ class_name CardInteraction
 
 signal card_tapped(card_node: CardInteraction)
 
+static var _shared_face_material: StandardMaterial3D
+static var _shared_back_material: StandardMaterial3D
+static var _shared_selected_material: StandardMaterial3D
+static var _shared_pinaki_material: StandardMaterial3D
+static var _shared_gold_material: StandardMaterial3D
+static var _shared_plum_material: StandardMaterial3D
+
 var card: Dictionary = {}
 var face_up: bool = true
 var selected: bool = false
@@ -57,12 +64,13 @@ func _input_event(_camera: Camera3D, event: InputEvent, _position: Vector3, _nor
 		card_tapped.emit(self)
 
 func _build_card() -> void:
-	_face_material = _make_material(Color("#fff4e6"), Color.BLACK, 0.0)
-	_back_material = _make_material(Color("#2d183d"), Color("#f2c268"), 0.055)
-	_selected_material = _make_material(Color("#ffe7a8"), Color("#f2c268"), 0.28)
-	_pinaki_material = _make_material(Color("#fff1d9"), Color("#f7c6d7"), 0.5)
-	_gold_material = _make_material(Color("#f2c268"), Color("#f2c268"), 0.08)
-	_plum_material = _make_material(Color("#5e3a66"), Color.BLACK, 0.0)
+	_ensure_shared_materials()
+	_face_material = _shared_face_material
+	_back_material = _shared_back_material
+	_selected_material = _shared_selected_material
+	_pinaki_material = _shared_pinaki_material
+	_gold_material = _shared_gold_material
+	_plum_material = _shared_plum_material
 
 	_body = MeshInstance3D.new()
 	var card_mesh := BoxMesh.new()
@@ -115,7 +123,7 @@ func _build_card() -> void:
 	_back_emblem_label.rotation_degrees = Vector3(-90, 0, 0)
 	_back_emblem_label.font_size = 42
 	_back_emblem_label.outline_size = 3
-	_back_emblem_label.modulate = Color("#f2c268")
+	_back_emblem_label.modulate = Color("#ffc857")
 	_back_emblem_label.outline_modulate = Color("#2d183d")
 	add_child(_back_emblem_label)
 
@@ -190,6 +198,27 @@ func _add_border_bar(parent: Node3D, bar_position: Vector3, bar_size: Vector3) -
 	bar.position = bar_position
 	bar.material_override = _gold_material
 	parent.add_child(bar)
+
+static func _ensure_shared_materials() -> void:
+	if _shared_face_material != null:
+		return
+	_shared_face_material = _make_shared_material(Color("#fff4e6"), Color.BLACK, 0.0)
+	_shared_back_material = _make_shared_material(Color("#2d183d"), Color("#ffc857"), 0.055)
+	_shared_selected_material = _make_shared_material(Color("#ffe7a8"), Color("#ffc857"), 0.28)
+	_shared_pinaki_material = _make_shared_material(Color("#fff1d9"), Color("#f7c6d7"), 0.5)
+	_shared_gold_material = _make_shared_material(Color("#ffc857"), Color("#ffc857"), 0.08)
+	_shared_plum_material = _make_shared_material(Color("#5e3a66"), Color.BLACK, 0.0)
+
+static func _make_shared_material(color: Color, emission: Color, emission_energy: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.0
+	material.roughness = 0.96
+	if emission_energy > 0.0:
+		material.emission_enabled = true
+		material.emission = emission
+		material.emission_energy_multiplier = emission_energy
+	return material
 
 func _make_material(color: Color, emission: Color, emission_energy: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

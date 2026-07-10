@@ -115,8 +115,8 @@ func _pose_discard(duration: float) -> void:
 	_tween_parts(
 		Vector3(-4.0, 4.0, -3.0),
 		Vector3(4.0, -8.0, -16.0),
-		Vector3(-26.0, 28.0, 48.0),
-		base_cards_position + Vector3(0.04, 0.04, -0.08),
+		Vector3(-22.0, 22.0, 40.0),
+		base_cards_position + Vector3(0.035, 0.035, -0.06),
 		Vector3(-72.0, 0.0, -9.0),
 		duration
 	)
@@ -126,7 +126,7 @@ func _pose_meld(duration: float) -> void:
 		Vector3(-8.0, 0.0, 0.0),
 		Vector3(-18.0, -12.0, -38.0),
 		Vector3(-18.0, 12.0, 38.0),
-		base_cards_position + Vector3(0.0, 0.01, -0.1),
+		base_cards_position + Vector3(0.0, 0.01, -0.075),
 		Vector3(-76.0, 0.0, 0.0),
 		duration
 	)
@@ -135,8 +135,8 @@ func _pose_extend(duration: float) -> void:
 	_tween_parts(
 		Vector3(-6.0, 5.0, -2.0),
 		Vector3(-8.0, -12.0, -24.0),
-		Vector3(-28.0, 26.0, 48.0),
-		base_cards_position + Vector3(0.04, 0.02, -0.08),
+		Vector3(-22.0, 22.0, 40.0),
+		base_cards_position + Vector3(0.035, 0.02, -0.06),
 		Vector3(-72.0, 0.0, -8.0),
 		duration
 	)
@@ -164,8 +164,8 @@ func _pose_celebrate(duration: float) -> void:
 func _pose_win(duration: float) -> void:
 	_tween_parts(
 		Vector3(2.0, 0.0, 0.0),
-		Vector3(-48.0, -20.0, -86.0),
-		Vector3(-48.0, 20.0, 86.0),
+		Vector3(-42.0, -18.0, -74.0),
+		Vector3(-42.0, 18.0, 74.0),
 		base_cards_position + Vector3(0.0, 0.08, -0.01),
 		Vector3(-58.0, 0.0, 0.0),
 		duration

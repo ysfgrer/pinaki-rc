@@ -683,6 +683,7 @@ func _build_scene_shell() -> void:
 	add_child(environment)
 
 	_build_room()
+	_build_character_readability_lights()
 
 	table_root = TABLE_SCENE.instantiate() as Node3D
 	table_root.name = "Table"
@@ -730,6 +731,25 @@ func _build_scene_shell() -> void:
 	meld_root.add_child(team_b)
 
 	_build_hud()
+
+func _build_character_readability_lights() -> void:
+	var front_fill := OmniLight3D.new()
+	front_fill.name = "CharacterWarmFaceFill"
+	front_fill.light_color = Color("#ffe9b3")
+	front_fill.light_energy = 0.28
+	front_fill.omni_range = 3.3
+	front_fill.shadow_enabled = false
+	front_fill.position = Vector3(0.0, 1.25, -2.35)
+	add_child(front_fill)
+
+	var back_rim := OmniLight3D.new()
+	back_rim.name = "CharacterLavenderBackRim"
+	back_rim.light_color = Color("#d9b8e8")
+	back_rim.light_energy = 0.24
+	back_rim.omni_range = 3.7
+	back_rim.shadow_enabled = false
+	back_rim.position = Vector3(0.0, 1.5, 2.35)
+	add_child(back_rim)
 
 func _build_pile_input_areas() -> void:
 	deck_input_area = _make_pile_input_area("DeckInputArea", Vector3(0.72, 0.28, 0.86))
@@ -4831,13 +4851,13 @@ func _character_profile(variant_index: int) -> Dictionary:
 			"character_id": "pinaki",
 			"scene": PINAKI_CHARACTER_SCENE,
 			"uses_character_controller": true,
-			"body_color": Color("#8f69d9"),
+			"body_color": Color("#9874dc"),
 			"secondary_body_color": Color("#b79bea"),
-			"accent_color": Color("#ffd166"),
+			"accent_color": Color("#ffc857"),
 			"cheek_color": Color("#ffb6c9"),
 			"eye_color": Color("#24122b"),
 			"card_color": Color("#432448"),
-			"card_accent_color": Color("#f2c268"),
+			"card_accent_color": Color("#ffc857"),
 			"personality_type": "playful",
 			"idle_animation_style": "bouncy",
 			"reaction_style": "sparkly",
@@ -4850,13 +4870,13 @@ func _character_profile(variant_index: int) -> Dictionary:
 			"character_id": "lila",
 			"scene": LILA_CHARACTER_SCENE,
 			"uses_character_controller": true,
-			"body_color": Color("#f6e7f1"),
+			"body_color": Color("#f4e1ed"),
 			"secondary_body_color": Color("#d1b3e6"),
 			"accent_color": Color("#a88bc7"),
 			"cheek_color": Color("#ffc7d5"),
 			"eye_color": Color("#2b1830"),
 			"card_color": Color("#432448"),
-			"card_accent_color": Color("#f2c268"),
+			"card_accent_color": Color("#ffc857"),
 			"personality_type": "supportive",
 			"idle_animation_style": "gentle",
 			"reaction_style": "soft_cheer",
@@ -4875,7 +4895,7 @@ func _character_profile(variant_index: int) -> Dictionary:
 			"cheek_color": Color("#e0b6a1"),
 			"eye_color": Color("#2b1830"),
 			"card_color": Color("#432448"),
-			"card_accent_color": Color("#f2c268"),
+			"card_accent_color": Color("#ffc857"),
 			"personality_type": "confident",
 			"idle_animation_style": "steady",
 			"reaction_style": "proud_nod",
@@ -4890,11 +4910,11 @@ func _character_profile(variant_index: int) -> Dictionary:
 			"uses_character_controller": true,
 			"body_color": Color("#8fc77a"),
 			"secondary_body_color": Color("#d7e8a0"),
-			"accent_color": Color("#6aa15a"),
+			"accent_color": Color("#ffc857"),
 			"cheek_color": Color("#f8c6d5"),
 			"eye_color": Color("#2b1830"),
 			"card_color": Color("#432448"),
-			"card_accent_color": Color("#f2c268"),
+			"card_accent_color": Color("#ffc857"),
 			"personality_type": "smart",
 			"idle_animation_style": "observant",
 			"reaction_style": "glasses_wiggle",
@@ -4907,13 +4927,13 @@ func _character_profile(variant_index: int) -> Dictionary:
 			"character_id": "misty",
 			"scene": MISTY_CHARACTER_SCENE,
 			"uses_character_controller": true,
-			"body_color": Color("#3d3346"),
-			"secondary_body_color": Color("#6f4a88"),
-			"accent_color": Color("#ffc968"),
+			"body_color": Color("#4a4054"),
+			"secondary_body_color": Color("#78559a"),
+			"accent_color": Color("#ffc857"),
 			"cheek_color": Color("#a66a78"),
-			"eye_color": Color("#ffc968"),
+			"eye_color": Color("#ffc857"),
 			"card_color": Color("#432448"),
-			"card_accent_color": Color("#f2c268"),
+			"card_accent_color": Color("#ffc857"),
 			"personality_type": "calm",
 			"idle_animation_style": "quiet",
 			"reaction_style": "slow_blink",
@@ -4929,11 +4949,11 @@ func _character_profile_resource(profile: Dictionary) -> Resource:
 	resource.set("character_id", String(profile.get("character_id", "pinaki")))
 	resource.set("body_color", profile.get("body_color", Color("#8f69d9")))
 	resource.set("secondary_body_color", profile.get("secondary_body_color", Color("#b79bea")))
-	resource.set("accent_color", profile.get("accent_color", Color("#ffd166")))
+	resource.set("accent_color", profile.get("accent_color", Color("#ffc857")))
 	resource.set("cheek_color", profile.get("cheek_color", Color("#ffb6c9")))
 	resource.set("eye_color", profile.get("eye_color", Color("#24122b")))
 	resource.set("card_color", profile.get("card_color", Color("#432448")))
-	resource.set("card_accent_color", profile.get("card_accent_color", Color("#f2c268")))
+	resource.set("card_accent_color", profile.get("card_accent_color", Color("#ffc857")))
 	resource.set("personality_type", String(profile.get("personality_type", "playful")))
 	resource.set("idle_animation_style", String(profile.get("idle_animation_style", "bouncy")))
 	resource.set("reaction_style", String(profile.get("reaction_style", "sparkly")))
@@ -5091,7 +5111,7 @@ func _add_character_accessory(parent: Node3D, character_name: String, body_mater
 		star.text = "✦"
 		star.font_size = 32
 		star.outline_size = 1
-		star.modulate = Color("#f2c268")
+		star.modulate = Color("#ffc857")
 		star.position = Vector3(0.21, 1.48, -0.11)
 		star.rotation_degrees = Vector3(0, 180, 0)
 		parent.add_child(star)
