@@ -829,10 +829,16 @@ func _update_action_focus_styles() -> void:
 	var can_discard_now: bool = is_player_turn and turn.can_use_cards() and not selected_hand_indices.is_empty()
 	if draw_button != null:
 		draw_button.add_theme_stylebox_override("normal", _round_button_style(Color("#ffe7a3") if can_draw_now else Color("#f2c268"), Color("#fff4e6") if can_draw_now else Color("#d7b55d"), 30))
+		draw_button.add_theme_color_override("font_color", Color("#4a274f"))
+		draw_button.add_theme_color_override("font_disabled_color", Color(0.27, 0.18, 0.31, 0.56))
 	if take_button != null:
 		take_button.add_theme_stylebox_override("normal", _round_button_style(Color("#ffe7a3") if can_take_now else Color("#5e3a66"), Color("#f2c268") if can_take_now else Color("#d7b55d"), 30))
+		take_button.add_theme_color_override("font_color", Color("#4a274f") if can_take_now else Color("#fff4e6"))
+		take_button.add_theme_color_override("font_disabled_color", Color(1.0, 0.96, 0.90, 0.48))
 	if discard_button != null:
 		discard_button.add_theme_stylebox_override("normal", _round_button_style(Color("#ffe7a3") if can_discard_now else Color("#f2c268"), Color("#fff4e6") if can_discard_now else Color("#d7b55d"), 30))
+		discard_button.add_theme_color_override("font_color", Color("#4a274f"))
+		discard_button.add_theme_color_override("font_disabled_color", Color(0.27, 0.18, 0.31, 0.56))
 
 func _build_room() -> void:
 	var room := ROOM_SCENE.instantiate() as Node3D
@@ -1666,10 +1672,11 @@ func _build_discard_viewer(root: Control) -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "DiscardViewerPanel"
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-138, -152)
-	panel.custom_minimum_size = Vector2(276, 304)
-	panel.size = Vector2(276, 304)
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.position = Vector2(56, 210)
+	panel.custom_minimum_size = Vector2(276, 220)
+	panel.size = Vector2(276, 220)
+	panel.z_index = 2
 	panel.add_theme_stylebox_override("panel", _small_ui_style(Color("#4a274f"), Color("#f2c268")))
 	discard_viewer.add_child(panel)
 
@@ -2202,14 +2209,18 @@ func _layout_discard_viewer_panel() -> void:
 	if panel == null or scroll == null:
 		return
 	var card_count: int = maxi(discard_pile.size(), 1)
-	var panel_width: float = clampf(viewport_size.x * 0.66, 220.0, 280.0)
-	var list_height: float = clampf(float(card_count) * 31.0, 42.0, minf(210.0, viewport_size.y * 0.30))
-	var panel_height: float = list_height + 92.0
+	var panel_width: float = clampf(viewport_size.x * 0.72, 236.0, 312.0)
+	var max_panel_height: float = maxf(158.0, minf(360.0, viewport_size.y - 180.0))
+	var max_list_height: float = maxf(44.0, max_panel_height - 110.0)
+	var list_height: float = clampf(float(card_count) * 34.0, 44.0, max_list_height)
+	var panel_height: float = clampf(list_height + 106.0, 158.0, max_panel_height)
 	scroll.custom_minimum_size = Vector2(0.0, list_height)
 	panel.custom_minimum_size = Vector2(panel_width, panel_height)
 	panel.size = Vector2(panel_width, panel_height)
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-panel_width * 0.5, -panel_height * 0.5)
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var x: float = clampf((viewport_size.x - panel_width) * 0.5, 10.0, maxf(10.0, viewport_size.x - panel_width - 10.0))
+	var y: float = clampf((viewport_size.y - panel_height) * 0.42, 74.0, maxf(74.0, viewport_size.y - panel_height - 112.0))
+	panel.position = Vector2(x, y)
 
 func _refresh_discard_viewer() -> void:
 	if discard_viewer == null:
