@@ -10,6 +10,8 @@ var mat_zone: StandardMaterial3D
 var mat_zone_team_a: StandardMaterial3D
 var mat_zone_team_b: StandardMaterial3D
 var mat_cream: StandardMaterial3D
+var mat_card_back: StandardMaterial3D
+var mat_token_face: StandardMaterial3D
 var turn_indicator: MeshInstance3D
 var built: bool = false
 
@@ -33,6 +35,8 @@ func _build_materials() -> void:
 	mat_zone_team_a = _material(Color(0.98, 0.78, 0.86, 0.24), Color.BLACK, 0.0)
 	mat_zone_team_b = _material(Color(0.76, 0.86, 0.98, 0.24), Color.BLACK, 0.0)
 	mat_cream = _material(Color("#fff4e6"), Color.BLACK, 0.0)
+	mat_card_back = _material(Color("#2d183d"), Color("#f2c268"), 0.045)
+	mat_token_face = _material(Color("#6b3c73"), Color("#f2c268"), 0.12)
 
 func _build_table() -> void:
 	name = "FinalPinakiGameplayTable"
@@ -40,6 +44,7 @@ func _build_table() -> void:
 	_build_surface()
 	_build_anchor_guides()
 	_build_tabletop_motifs()
+	_build_core_gameplay_props()
 	_build_turn_indicator()
 
 func _build_base() -> void:
@@ -90,17 +95,76 @@ func _build_tabletop_motifs() -> void:
 		var seat_angle: float = _seat_angle(index, 4)
 		_add_suit_text(["♥", "♦", "♣", "♠"][index], Vector3(sin(seat_angle) * 1.1, 0.222, cos(seat_angle) * 1.1), 20, Color(0.95, 0.76, 0.41, 0.5))
 
+func _build_core_gameplay_props() -> void:
+	_add_card_shoe(Vector3(-0.58, 0.2, -0.16))
+	_add_dealer_token(Vector3(1.36, 0.226, 0.82))
+	_add_round_timer_prop(Vector3(-1.36, 0.226, 0.82))
+
 func _build_turn_indicator() -> void:
 	turn_indicator = MeshInstance3D.new()
 	turn_indicator.name = "GoldTurnIndicatorRing"
-	var ring := TorusMesh.new()
-	ring.inner_radius = 2.98
-	ring.outer_radius = 3.055
-	ring.ring_segments = 96
-	turn_indicator.mesh = ring
+	var token := CylinderMesh.new()
+	token.top_radius = 0.22
+	token.bottom_radius = 0.22
+	token.height = 0.04
+	token.radial_segments = 36
+	turn_indicator.mesh = token
 	turn_indicator.material_override = mat_gold_glow
-	turn_indicator.position.y = 0.205
+	turn_indicator.position = Vector3(0.0, 0.235, -2.48)
 	add_child(turn_indicator)
+	_add_token_label(turn_indicator, "TURN", Vector3(0.0, 0.028, 0.0), 13, Color("#2d183d"))
+
+func _add_card_shoe(origin: Vector3) -> void:
+	var holder := Node3D.new()
+	holder.name = "PinakiCardShoe"
+	holder.position = origin
+	add_child(holder)
+
+	var base := _add_box_to(holder, "CardShoeBase", Vector3(0.0, -0.025, 0.0), Vector3(0.64, 0.055, 0.82), mat_base)
+	base.rotation_degrees = Vector3.ZERO
+	_add_box_to(holder, "CardShoeGoldFrontLip", Vector3(0.0, 0.018, -0.38), Vector3(0.62, 0.04, 0.045), mat_gold)
+	_add_box_to(holder, "CardShoeLeftRail", Vector3(-0.34, 0.02, 0.0), Vector3(0.045, 0.13, 0.74), mat_card_back)
+	_add_box_to(holder, "CardShoeRightRail", Vector3(0.34, 0.02, 0.0), Vector3(0.045, 0.13, 0.74), mat_card_back)
+	_add_box_to(holder, "CardShoeBackStop", Vector3(0.0, 0.035, 0.41), Vector3(0.68, 0.14, 0.045), mat_card_back)
+	_add_diamond_in_parent(holder, "CardShoeGoldEmblem", Vector3(0.0, 0.07, 0.42), 0.16, mat_gold)
+
+func _add_dealer_token(token_position: Vector3) -> void:
+	var token := _add_cylinder("PinakiDealerToken", token_position, 0.17, 0.035, mat_token_face, 36)
+	_add_token_label(token, "P", Vector3(0.0, 0.03, 0.0), 24, Color("#f2c268"))
+	_add_torus("PinakiDealerTokenGoldRim", token_position + Vector3(0.0, 0.025, 0.0), 0.155, 0.175, mat_gold, 48)
+
+func _add_round_timer_prop(timer_position: Vector3) -> void:
+	var timer := _add_cylinder("RoundTimerProp", timer_position, 0.15, 0.028, mat_cream, 32)
+	_add_token_label(timer, "⏱", Vector3(0.0, 0.028, 0.0), 18, Color("#5e3a66"))
+	_add_box("RoundTimerGoldBase", timer_position + Vector3(0.0, -0.005, -0.14), Vector3(0.2, 0.028, 0.035), mat_gold)
+
+func _add_token_label(parent: Node3D, text: String, label_position: Vector3, font_size: int, color: Color) -> void:
+	var label := Label3D.new()
+	label.name = "%sLabel" % parent.name
+	label.text = text
+	label.font_size = font_size
+	label.outline_size = 2
+	label.modulate = color
+	label.outline_modulate = Color("#fff4e6")
+	label.position = label_position
+	label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	parent.add_child(label)
+
+func _add_box_to(parent: Node3D, node_name: String, box_position: Vector3, box_size: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	node.mesh = mesh
+	node.material_override = material
+	node.position = box_position
+	parent.add_child(node)
+	return node
+
+func _add_diamond_in_parent(parent: Node3D, node_name: String, diamond_position: Vector3, size: float, material: Material) -> MeshInstance3D:
+	var diamond := _add_box_to(parent, node_name, diamond_position, Vector3(size, 0.008, size), material)
+	diamond.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	return diamond
 
 func _add_zone_pad(node_name: String, pad_position: Vector3, pad_size: Vector3, material: Material) -> MeshInstance3D:
 	var pad := _add_box(node_name, pad_position, pad_size, material)

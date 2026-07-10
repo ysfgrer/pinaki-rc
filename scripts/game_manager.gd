@@ -3326,8 +3326,9 @@ func _render_seats() -> void:
 func _render_deck() -> void:
 	for index in range(mini(deck.size(), 12)):
 		var actor: CardInteraction = _spawn_card({}, false, "deck")
-		actor.position = Vector3(0, 0.014 * float(index), 0)
+		actor.position = Vector3(0, 0.02 * float(index), 0)
 		actor.rotation_degrees = Vector3(0, 7, 0)
+		actor.scale = Vector3(0.94, 0.94, 0.94)
 		actor.set_selected(turn.can_draw() and turn.current_player_index == 0)
 		actor.card_tapped.connect(func(_card_node: CardInteraction) -> void: draw_from_deck())
 		actor.mouse_entered.connect(func() -> void: actor.set_selected(true))
@@ -3339,9 +3340,9 @@ func _render_discard() -> void:
 	for index in range(start_index, discard_pile.size()):
 		var actor: CardInteraction = _spawn_card(discard_pile[index], true, "discard")
 		var stack_index: int = index - start_index
-		actor.position = Vector3(0.018 * float(stack_index), 0.012 * float(stack_index), 0.014 * float(stack_index))
-		actor.rotation_degrees = Vector3(0, -6 + float(stack_index) * 3.0, 0)
-		actor.scale = Vector3(0.82, 0.82, 0.82)
+		actor.position = Vector3(0.026 * float(stack_index), 0.018 * float(stack_index), 0.02 * float(stack_index))
+		actor.rotation_degrees = Vector3(0, -4 + float(stack_index) * 2.0, 0)
+		actor.scale = Vector3(0.9, 0.9, 0.9)
 		actor.set_selected((turn.can_take_discard() and turn.current_player_index == 0) or (pending_discard_index >= 0 and index >= pending_discard_index))
 		actor.card_tapped.connect(func(_card_node: CardInteraction) -> void: _show_discard_viewer())
 		actor.mouse_entered.connect(func() -> void: actor.set_selected(true))

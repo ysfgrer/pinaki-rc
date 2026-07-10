@@ -13,6 +13,9 @@ var _border: Node3D
 var _diamond_top: MeshInstance3D
 var _diamond_bottom: MeshInstance3D
 var _label: Label3D
+var _suit_label: Label3D
+var _corner_label: Label3D
+var _back_emblem_label: Label3D
 var _pinaki_label: Label3D
 var _collision: CollisionShape3D
 var _face_material: StandardMaterial3D
@@ -55,9 +58,9 @@ func _input_event(_camera: Camera3D, event: InputEvent, _position: Vector3, _nor
 
 func _build_card() -> void:
 	_face_material = _make_material(Color("#fff4e6"), Color.BLACK, 0.0)
-	_back_material = _make_material(Color("#4a274f"), Color("#f2c268"), 0.025)
-	_selected_material = _make_material(Color("#ffe7a8"), Color("#f2c268"), 0.26)
-	_pinaki_material = _make_material(Color("#fff1cb"), Color("#f7c6d7"), 0.46)
+	_back_material = _make_material(Color("#2d183d"), Color("#f2c268"), 0.055)
+	_selected_material = _make_material(Color("#ffe7a8"), Color("#f2c268"), 0.28)
+	_pinaki_material = _make_material(Color("#fff1d9"), Color("#f7c6d7"), 0.5)
 	_gold_material = _make_material(Color("#f2c268"), Color("#f2c268"), 0.08)
 	_plum_material = _make_material(Color("#5e3a66"), Color.BLACK, 0.0)
 
@@ -82,18 +85,47 @@ func _build_card() -> void:
 	add_child(_diamond_bottom)
 
 	_label = Label3D.new()
-	_label.position = Vector3(0.0, 0.026, 0.0)
+	_label.name = "CardRankLabel"
+	_label.position = Vector3(-0.055, 0.026, -0.035)
 	_label.rotation_degrees = Vector3(-90, 0, 0)
-	_label.font_size = 54
+	_label.font_size = 58
 	_label.outline_size = 5
 	add_child(_label)
 
+	_suit_label = Label3D.new()
+	_suit_label.name = "CardSuitLabel"
+	_suit_label.position = Vector3(0.09, 0.027, 0.075)
+	_suit_label.rotation_degrees = Vector3(-90, 0, 0)
+	_suit_label.font_size = 44
+	_suit_label.outline_size = 4
+	add_child(_suit_label)
+
+	_corner_label = Label3D.new()
+	_corner_label.name = "CardCornerLabel"
+	_corner_label.position = Vector3(-0.135, 0.028, -0.21)
+	_corner_label.rotation_degrees = Vector3(-90, 0, 0)
+	_corner_label.font_size = 18
+	_corner_label.outline_size = 2
+	add_child(_corner_label)
+
+	_back_emblem_label = Label3D.new()
+	_back_emblem_label.name = "CardBackSpadeEmblem"
+	_back_emblem_label.text = "♠"
+	_back_emblem_label.position = Vector3(0.0, 0.031, 0.0)
+	_back_emblem_label.rotation_degrees = Vector3(-90, 0, 0)
+	_back_emblem_label.font_size = 42
+	_back_emblem_label.outline_size = 3
+	_back_emblem_label.modulate = Color("#f2c268")
+	_back_emblem_label.outline_modulate = Color("#2d183d")
+	add_child(_back_emblem_label)
+
 	_pinaki_label = Label3D.new()
-	_pinaki_label.position = Vector3(0.0, 0.028, 0.19)
+	_pinaki_label.name = "PinakiCardLabel"
+	_pinaki_label.position = Vector3(0.0, 0.029, 0.205)
 	_pinaki_label.rotation_degrees = Vector3(-90, 0, 0)
-	_pinaki_label.font_size = 18
+	_pinaki_label.font_size = 17
 	_pinaki_label.outline_size = 2
-	_pinaki_label.modulate = Color("#d7b55d")
+	_pinaki_label.modulate = Color("#a43f63")
 	add_child(_pinaki_label)
 
 	_collision = CollisionShape3D.new()
@@ -114,14 +146,30 @@ func _refresh() -> void:
 	_border.visible = not face_up
 	_diamond_top.visible = not face_up
 	_diamond_bottom.visible = not face_up
+	_back_emblem_label.visible = not face_up
 	if face_up and not card.is_empty():
-		_label.text = CardData.label(card)
-		_label.modulate = Color("#a43f63") if CardData.is_red_suit(card) else Color("#3d3150")
+		var rank := String(card.get("rank", "?"))
+		var suit := String(card.get("suit", "spades"))
+		var suit_symbol := String(CardData.SUIT_SYMBOLS.get(suit, ""))
+		var ink := Color("#a43f63") if CardData.is_red_suit(card) else Color("#2d183d")
+		_label.visible = true
+		_suit_label.visible = true
+		_corner_label.visible = true
+		_label.text = rank
+		_suit_label.text = suit_symbol
+		_corner_label.text = "%s\n%s" % [rank, suit_symbol]
+		_label.modulate = ink
+		_suit_label.modulate = ink
+		_corner_label.modulate = ink
+		_label.outline_modulate = Color("#fff4e6")
+		_suit_label.outline_modulate = Color("#fff4e6")
+		_corner_label.outline_modulate = Color("#fff4e6")
 		_pinaki_label.visible = CardData.is_pinaki(card)
-		_pinaki_label.text = "PİNAKİ"
+		_pinaki_label.text = "PINAKI"
 	else:
-		_label.text = "◇"
-		_label.modulate = Color("#d7b55d")
+		_label.visible = false
+		_suit_label.visible = false
+		_corner_label.visible = false
 		_pinaki_label.visible = false
 
 func _make_back_diamond(next_position: Vector3, angle: float) -> MeshInstance3D:
