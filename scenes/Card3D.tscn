@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://pinaki_card3d_scene"]
+
+[ext_resource type="Script" path="res://scripts/card_interaction.gd" id="1_card_interaction"]
+
+[node name="Card3D" type="Area3D"]
+script = ExtResource("1_card_interaction")

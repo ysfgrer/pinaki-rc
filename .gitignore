@@ -1,0 +1,19 @@
+.DS_Store
+
+# Godot generated cache/import output
+.godot/
+
+# Local export/build output
+export_presets.cfg
+exports/
+builds/
+artifacts/
+
+# Local debug/checkpoint files
+*.env_table_checkpoint
+*.tmp
+*.bak
+
+# Editor noise
+.idea/
+.vscode/

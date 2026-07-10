@@ -1,0 +1,3 @@
+[gd_scene format=3 uid="uid://pinaki_player_seat_scene"]
+
+[node name="PlayerSeat" type="Node3D"]
