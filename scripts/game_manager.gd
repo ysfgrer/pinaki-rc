@@ -5,7 +5,7 @@ signal round_finished(result: Dictionary)
 
 const CARD_SCENE: PackedScene = preload("res://scenes/Card3D.tscn")
 const TABLE_SCENE: PackedScene = preload("res://scenes/PinakiTable.tscn")
-const ROOM_SCENE: PackedScene = preload("res://scenes/LavenderLoungeRoom.tscn")
+const ROOM_SCENE: PackedScene = preload("res://scenes/environments/TheLounge.tscn")
 const PINAKI_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/PinakiCharacter.tscn")
 const LILA_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/LilaCharacter.tscn")
 const BRUNO_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/BrunoCharacter.tscn")
@@ -665,20 +665,20 @@ func _build_scene_shell() -> void:
 
 	var light: DirectionalLight3D = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-48, -20, 0)
-	light.light_energy = 0.82
+	light.light_energy = 0.58
 	light.shadow_enabled = false
 	add_child(light)
 
 	var environment: WorldEnvironment = WorldEnvironment.new()
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#e6d6f2")
+	env.background_color = Color("#2d2340")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#fff4e6")
-	env.ambient_light_energy = 0.78
+	env.ambient_light_color = Color("#d9b8e8")
+	env.ambient_light_energy = 0.56
 	env.glow_enabled = true
-	env.glow_intensity = 0.22
-	env.glow_strength = 0.36
+	env.glow_intensity = 0.28
+	env.glow_strength = 0.42
 	environment.environment = env
 	add_child(environment)
 
@@ -813,71 +813,8 @@ func _update_action_focus_styles() -> void:
 
 func _build_room() -> void:
 	var room := ROOM_SCENE.instantiate() as Node3D
-	room.name = "LavenderLounge"
+	room.name = "TheLounge"
 	add_child(room)
-	_clear_children(room)
-
-	var room_floor := MeshInstance3D.new()
-	var floor_mesh := BoxMesh.new()
-	floor_mesh.size = Vector3(8.8, 0.08, 8.2)
-	room_floor.mesh = floor_mesh
-	room_floor.material_override = _material(Color("#8f6b9c"), Color.BLACK, 0.0)
-	room_floor.position = Vector3(0.0, -0.78, 0.0)
-	room.add_child(room_floor)
-
-	_add_wall(room, Vector3(0.0, 1.35, 3.48), Vector3(8.8, 4.0, 0.12), mat_wall)
-	_add_wall(room, Vector3(-4.34, 1.35, 0.05), Vector3(0.12, 4.0, 7.0), mat_lilac)
-	_add_wall(room, Vector3(4.34, 1.35, 0.05), Vector3(0.12, 4.0, 7.0), mat_lilac)
-	_add_wall(room, Vector3(0.0, 3.34, 0.05), Vector3(8.8, 0.1, 7.0), _material(Color("#b88fc0"), Color.BLACK, 0.0))
-	_add_room_corner_column(room, Vector3(-4.22, 1.18, 3.28))
-	_add_room_corner_column(room, Vector3(4.22, 1.18, 3.28))
-	_add_room_wall_panel(room, Vector3(-3.12, 1.32, 3.405), Vector3(1.7, 2.45, 0.035))
-	_add_room_wall_panel(room, Vector3(0.0, 1.32, 3.405), Vector3(1.7, 2.45, 0.035))
-	_add_room_wall_panel(room, Vector3(3.12, 1.32, 3.405), Vector3(1.7, 2.45, 0.035))
-
-	_add_floor_rug(room, Vector3.ZERO)
-	_add_arch(room, Vector3(-3.08, 1.22, 3.31))
-	_add_wall_niche(room, Vector3(-0.68, 1.38, 3.305), "♠")
-	_add_wall_niche(room, Vector3(0.68, 1.38, 3.305), "♦")
-	_add_wall_niche(room, Vector3(2.85, 1.38, 3.305), "♣")
-	_add_wall_lamp(room, Vector3(-2.02, 1.55, 3.22))
-	_add_wall_lamp(room, Vector3(2.02, 1.55, 3.22))
-	_add_wall_lamp(room, Vector3(3.78, 1.36, 2.15))
-	_add_ceiling_light(room, Vector3(0.0, 3.03, 0.14))
-	_add_shelf(room, Vector3(-0.68, 0.82, 3.18))
-	_add_shelf(room, Vector3(0.68, 0.82, 3.18))
-	_add_shelf(room, Vector3(3.05, 1.02, 3.18))
-	_add_sideboard(room, Vector3(2.72, -0.32, 3.10))
-	_add_sideboard(room, Vector3(-0.05, -0.34, 3.10))
-	_add_frame(room, Vector3(-1.92, 1.72, 3.22), Color("#f7c6d7"), "♥")
-	_add_frame(room, Vector3(1.92, 1.72, 3.22), Color("#bfd8f7"), "♣")
-	_add_frame(room, Vector3(3.7, 1.42, 1.75), Color("#ffe7a3"), "♠")
-	_add_plant(room, Vector3(-3.55, -0.45, 2.25), 1.15)
-	_add_plant(room, Vector3(3.62, -0.45, 2.0), 0.92)
-	_add_plant(room, Vector3(-3.95, -0.45, 0.42), 0.82)
-	_add_candle_set(room, Vector3(-1.36, -0.43, 3.05))
-	_add_candle_set(room, Vector3(1.32, -0.43, 3.05))
-	_add_books(room, Vector3(2.18, 0.05, 3.0))
-	_add_books(room, Vector3(-0.38, 0.03, 3.0))
-	_add_vase(room, Vector3(3.42, -0.42, 1.15), 0.8, mat_cream)
-	_add_vase(room, Vector3(-3.72, -0.42, 1.2), 0.64, mat_pastel_pink)
-
-	var warm_light := OmniLight3D.new()
-	warm_light.name = "WarmRoomGlow"
-	warm_light.light_color = Color("#fff0cf")
-	warm_light.light_energy = 1.05
-	warm_light.omni_range = 5.8
-	warm_light.shadow_enabled = false
-	warm_light.position = Vector3(0.0, 2.2, 0.75)
-	room.add_child(warm_light)
-
-	var fill_light := DirectionalLight3D.new()
-	fill_light.name = "SoftLavenderFill"
-	fill_light.light_color = Color("#e6d6f2")
-	fill_light.light_energy = 0.24
-	fill_light.shadow_enabled = false
-	fill_light.rotation_degrees = Vector3(-42, 25, 0)
-	room.add_child(fill_light)
 
 func _build_local_hands() -> void:
 	var hands := Node3D.new()

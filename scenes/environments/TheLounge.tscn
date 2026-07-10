@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://pinaki_the_lounge_environment"]
+
+[ext_resource type="Script" path="res://scripts/environments/the_lounge.gd" id="1_lounge"]
+
+[node name="TheLounge" type="Node3D"]
+script = ExtResource("1_lounge")
