@@ -4,7 +4,7 @@ class_name GameManager
 signal round_finished(result: Dictionary)
 
 const CARD_SCENE: PackedScene = preload("res://scenes/Card3D.tscn")
-const TABLE_SCENE: PackedScene = preload("res://scenes/PinakiTable.tscn")
+const TABLE_SCENE: PackedScene = preload("res://scenes/table/PinakiTable.tscn")
 const ROOM_SCENE: PackedScene = preload("res://scenes/environments/TheLounge.tscn")
 const PINAKI_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/PinakiCharacter.tscn")
 const LILA_CHARACTER_SCENE: PackedScene = preload("res://scenes/characters/LilaCharacter.tscn")
@@ -687,7 +687,10 @@ func _build_scene_shell() -> void:
 	table_root = TABLE_SCENE.instantiate() as Node3D
 	table_root.name = "Table"
 	add_child(table_root)
-	_build_table_visual(table_root)
+	if table_root.has_method("get_turn_indicator"):
+		turn_indicator = table_root.call("get_turn_indicator") as MeshInstance3D
+	else:
+		_build_table_visual(table_root)
 
 	seat_root = Node3D.new()
 	seat_root.name = "PlayerSeats"

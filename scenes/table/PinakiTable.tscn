@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://pinaki_final_gameplay_table"]
+
+[ext_resource type="Script" path="res://scripts/table/pinaki_table_visual.gd" id="1_table"]
+
+[node name="PinakiTable" type="Node3D"]
+script = ExtResource("1_table")

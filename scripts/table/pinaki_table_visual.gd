@@ -1,0 +1,210 @@
+extends Node3D
+class_name PinakiTableVisual
+
+var mat_felt: StandardMaterial3D
+var mat_felt_dark: StandardMaterial3D
+var mat_base: StandardMaterial3D
+var mat_gold: StandardMaterial3D
+var mat_gold_glow: StandardMaterial3D
+var mat_zone: StandardMaterial3D
+var mat_zone_team_a: StandardMaterial3D
+var mat_zone_team_b: StandardMaterial3D
+var mat_cream: StandardMaterial3D
+var turn_indicator: MeshInstance3D
+var built: bool = false
+
+func _ready() -> void:
+	if built:
+		return
+	_build_materials()
+	_build_table()
+	built = true
+
+func get_turn_indicator() -> MeshInstance3D:
+	return turn_indicator
+
+func _build_materials() -> void:
+	mat_felt = _material(Color("#3f2457"), Color.BLACK, 0.0)
+	mat_felt_dark = _material(Color("#2d183d"), Color.BLACK, 0.0)
+	mat_base = _material(Color("#24162f"), Color.BLACK, 0.0)
+	mat_gold = _material(Color("#f2c268"), Color("#f2c268"), 0.08)
+	mat_gold_glow = _material(Color("#ffd984"), Color("#f2c268"), 0.22)
+	mat_zone = _material(Color(0.93, 0.85, 0.98, 0.26), Color.BLACK, 0.0)
+	mat_zone_team_a = _material(Color(0.98, 0.78, 0.86, 0.24), Color.BLACK, 0.0)
+	mat_zone_team_b = _material(Color(0.76, 0.86, 0.98, 0.24), Color.BLACK, 0.0)
+	mat_cream = _material(Color("#fff4e6"), Color.BLACK, 0.0)
+
+func _build_table() -> void:
+	name = "FinalPinakiGameplayTable"
+	_build_base()
+	_build_surface()
+	_build_anchor_guides()
+	_build_tabletop_motifs()
+	_build_turn_indicator()
+
+func _build_base() -> void:
+	_add_cylinder("SimplePedestalBase", Vector3(0.0, -0.66, 0.0), 0.72, 0.16, mat_base, 56)
+	_add_cylinder("PedestalStem", Vector3(0.0, -0.34, 0.0), 0.28, 0.7, mat_base, 42)
+	_add_cylinder("GoldPedestalFootTrim", Vector3(0.0, -0.55, 0.0), 0.76, 0.035, mat_gold, 56)
+	_add_cylinder("GoldPedestalTopTrim", Vector3(0.0, -0.02, 0.0), 0.42, 0.035, mat_gold, 42)
+
+	var skirt := _add_cylinder("DarkPlumRoundedSkirt", Vector3(0.0, -0.13, 0.0), 2.9, 0.34, mat_base, 96)
+	skirt.scale = Vector3(1.0, 1.0, 1.0)
+
+func _build_surface() -> void:
+	_add_cylinder("DeepPurplePaddedFelt", Vector3(0.0, 0.06, 0.0), 2.78, 0.16, mat_felt, 96)
+	_add_cylinder("SoftRoundedTableEdge", Vector3(0.0, 0.005, 0.0), 2.92, 0.16, mat_base, 96)
+
+	_add_torus("WarmBrassOuterTrim", Vector3(0.0, 0.17, 0.0), 2.78, 2.9, mat_gold_glow, 128)
+	_add_torus("ThinGoldPlayBorder", Vector3(0.0, 0.19, 0.0), 2.17, 2.205, mat_gold, 128)
+	_add_torus("SubtleInnerGoldRing", Vector3(0.0, 0.195, 0.0), 0.92, 0.95, mat_gold, 96)
+
+	for index in range(12):
+		var angle: float = TAU * float(index) / 12.0
+		var tick := _add_box("GoldEdgeTick_%s" % index, Vector3(sin(angle) * 2.52, 0.205, cos(angle) * 2.52), Vector3(0.11, 0.008, 0.032), mat_gold)
+		tick.rotation.y = angle
+
+func _build_anchor_guides() -> void:
+	_add_zone_pad("DrawDeckVisualZone", Vector3(-0.58, 0.202, -0.16), Vector3(0.74, 0.008, 0.92), mat_zone)
+	_add_zone_pad("DiscardVisualZone", Vector3(0.62, 0.204, -0.16), Vector3(0.74, 0.008, 0.92), mat_zone)
+	_add_table_label("DRAW", Vector3(-0.58, 0.226, -0.66), 15)
+	_add_table_label("TAKE", Vector3(0.62, 0.226, -0.66), 15)
+
+	for seat_index in range(4):
+		var seat_angle: float = _seat_angle(seat_index, 4)
+		var zone_material: Material = mat_zone_team_a if seat_index == 0 or seat_index == 2 else mat_zone_team_b
+		var zone_position := Vector3(sin(seat_angle) * 1.58, 0.204, cos(seat_angle) * 1.58)
+		var marker_position := Vector3(sin(seat_angle) * 2.34, 0.21, cos(seat_angle) * 2.34)
+		var zone := _add_zone_pad("MeldGuideZone_%s" % seat_index, zone_position, Vector3(0.9, 0.006, 0.42), zone_material)
+		zone.rotation.y = seat_angle
+		_add_diamond("SeatGoldMarker_%s" % seat_index, marker_position, 0.2, mat_gold)
+		_add_edge_plaque(seat_angle, ["♥", "♦", "♣", "♠"][seat_index])
+
+	_add_table_label("TEAM A", Vector3(-1.38, 0.226, -1.28), 14)
+	_add_table_label("TEAM B", Vector3(0.55, 0.226, -1.28), 14)
+
+func _build_tabletop_motifs() -> void:
+	_add_diamond("CentralPinakiDiamond", Vector3(0.0, 0.212, 0.0), 0.38, mat_gold)
+	_add_suit_text("♠", Vector3(0.0, 0.226, 0.0), 38, Color("#3f2457"))
+	for index in range(4):
+		var seat_angle: float = _seat_angle(index, 4)
+		_add_suit_text(["♥", "♦", "♣", "♠"][index], Vector3(sin(seat_angle) * 1.1, 0.222, cos(seat_angle) * 1.1), 20, Color(0.95, 0.76, 0.41, 0.5))
+
+func _build_turn_indicator() -> void:
+	turn_indicator = MeshInstance3D.new()
+	turn_indicator.name = "GoldTurnIndicatorRing"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 2.98
+	ring.outer_radius = 3.055
+	ring.ring_segments = 96
+	turn_indicator.mesh = ring
+	turn_indicator.material_override = mat_gold_glow
+	turn_indicator.position.y = 0.205
+	add_child(turn_indicator)
+
+func _add_zone_pad(node_name: String, pad_position: Vector3, pad_size: Vector3, material: Material) -> MeshInstance3D:
+	var pad := _add_box(node_name, pad_position, pad_size, material)
+	return pad
+
+func _add_table_label(text: String, label_position: Vector3, font_size: int) -> void:
+	var marker := _add_box("%sLabelRule" % text, label_position, Vector3(0.42, 0.006, 0.035), mat_gold if text == "DRAW" or text == "TAKE" else mat_zone)
+	marker.rotation_degrees = Vector3.ZERO
+	var label := Label3D.new()
+	label.name = "%sLabel" % text
+	label.text = text
+	label.font_size = font_size
+	label.outline_size = 2
+	label.modulate = Color("#fff4e6")
+	label.outline_modulate = Color("#2d183d")
+	label.position = label_position + Vector3(0.0, 0.02, 0.055)
+	label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	add_child(label)
+
+func _add_edge_plaque(seat_angle: float, symbol: String) -> void:
+	var plaque_position := Vector3(sin(seat_angle) * 2.82, -0.005, cos(seat_angle) * 2.82)
+	var plaque := _add_box("GoldSeatPlaque", plaque_position, Vector3(0.34, 0.13, 0.06), mat_gold)
+	plaque.rotation.y = seat_angle
+	var symbol_label := Label3D.new()
+	symbol_label.text = symbol
+	symbol_label.font_size = 22
+	symbol_label.outline_size = 2
+	symbol_label.modulate = Color("#2d183d")
+	symbol_label.position = plaque_position + Vector3(0.0, 0.0, 0.035)
+	symbol_label.rotation_degrees = Vector3(0.0, rad_to_deg(seat_angle) + 180.0, 0.0)
+	add_child(symbol_label)
+
+func _add_diamond(node_name: String, diamond_position: Vector3, size: float, material: Material) -> MeshInstance3D:
+	var diamond := _add_box(node_name, diamond_position, Vector3(size, 0.008, size), material)
+	diamond.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	var inner := _add_box("%sInner" % node_name, diamond_position + Vector3(0.0, 0.006, 0.0), Vector3(size * 0.52, 0.007, size * 0.52), mat_felt)
+	inner.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	return diamond
+
+func _add_suit_text(symbol: String, text_position: Vector3, font_size: int, color: Color) -> void:
+	var label := Label3D.new()
+	label.name = "TableSuitMotif"
+	label.text = symbol
+	label.font_size = font_size
+	label.outline_size = 1
+	label.modulate = color
+	label.position = text_position
+	label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	add_child(label)
+
+func _add_cylinder(node_name: String, cylinder_position: Vector3, radius: float, height: float, material: Material, segments: int) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = segments
+	node.mesh = mesh
+	node.material_override = material
+	node.position = cylinder_position
+	add_child(node)
+	return node
+
+func _add_torus(node_name: String, torus_position: Vector3, inner_radius: float, outer_radius: float, material: Material, segments: int) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	mesh.ring_segments = segments
+	node.mesh = mesh
+	node.material_override = material
+	node.position = torus_position
+	add_child(node)
+	return node
+
+func _add_box(node_name: String, box_position: Vector3, box_size: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	node.mesh = mesh
+	node.material_override = material
+	node.position = box_position
+	add_child(node)
+	return node
+
+func _seat_angle(seat: int, player_count: int) -> float:
+	if player_count == 2:
+		return 0.0 if seat == 1 else PI
+	if player_count == 3:
+		return [PI, -TAU / 3.0, TAU / 3.0][seat]
+	return [PI, -PI / 2.0, 0.0, PI / 2.0][seat]
+
+func _material(color: Color, emission: Color, emission_energy: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.88
+	material.metallic = 0.0
+	if color.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if emission_energy > 0.0:
+		material.emission_enabled = true
+		material.emission = emission
+		material.emission_energy_multiplier = emission_energy
+	return material
