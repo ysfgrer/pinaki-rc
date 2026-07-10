@@ -12,6 +12,10 @@ var mat_zone_team_b: StandardMaterial3D
 var mat_cream: StandardMaterial3D
 var mat_card_back: StandardMaterial3D
 var mat_token_face: StandardMaterial3D
+var mat_coffee: StandardMaterial3D
+var mat_purple_glass: StandardMaterial3D
+var mat_plant_green: StandardMaterial3D
+var mat_candle_wax: StandardMaterial3D
 var turn_indicator: MeshInstance3D
 var built: bool = false
 
@@ -37,6 +41,10 @@ func _build_materials() -> void:
 	mat_cream = _material(Color("#fff4e6"), Color.BLACK, 0.0)
 	mat_card_back = _material(Color("#2d183d"), Color("#f2c268"), 0.045)
 	mat_token_face = _material(Color("#6b3c73"), Color("#f2c268"), 0.12)
+	mat_coffee = _material(Color("#4b2b24"), Color.BLACK, 0.0)
+	mat_purple_glass = _material(Color("#70417a"), Color("#b879d6"), 0.08)
+	mat_plant_green = _material(Color("#8eb879"), Color.BLACK, 0.0)
+	mat_candle_wax = _material(Color("#fff0c7"), Color("#f2c268"), 0.14)
 
 func _build_table() -> void:
 	name = "FinalPinakiGameplayTable"
@@ -45,6 +53,7 @@ func _build_table() -> void:
 	_build_anchor_guides()
 	_build_tabletop_motifs()
 	_build_core_gameplay_props()
+	_build_decorative_table_dressing()
 	_build_turn_indicator()
 
 func _build_base() -> void:
@@ -100,6 +109,12 @@ func _build_core_gameplay_props() -> void:
 	_add_dealer_token(Vector3(1.36, 0.226, 0.82))
 	_add_round_timer_prop(Vector3(-1.36, 0.226, 0.82))
 
+func _build_decorative_table_dressing() -> void:
+	_add_coffee_cup_on_coaster(Vector3(-2.08, 0.232, 1.1))
+	_add_menu_card(Vector3(2.02, 0.235, 1.08), -28.0)
+	_add_flower_vase(Vector3(2.12, 0.232, -1.18))
+	_add_low_candle(Vector3(-2.12, 0.232, -1.18))
+
 func _build_turn_indicator() -> void:
 	turn_indicator = MeshInstance3D.new()
 	turn_indicator.name = "GoldTurnIndicatorRing"
@@ -137,6 +152,38 @@ func _add_round_timer_prop(timer_position: Vector3) -> void:
 	var timer := _add_cylinder("RoundTimerProp", timer_position, 0.15, 0.028, mat_cream, 32)
 	_add_token_label(timer, "⏱", Vector3(0.0, 0.028, 0.0), 18, Color("#5e3a66"))
 	_add_box("RoundTimerGoldBase", timer_position + Vector3(0.0, -0.005, -0.14), Vector3(0.2, 0.028, 0.035), mat_gold)
+
+func _add_coffee_cup_on_coaster(origin: Vector3) -> void:
+	_add_cylinder("TableDressingCoaster", origin, 0.22, 0.014, mat_token_face, 36)
+	_add_torus("TableDressingCoasterGoldRim", origin + Vector3(0.0, 0.012, 0.0), 0.195, 0.215, mat_gold, 48)
+	var cup := _add_cylinder("TableDressingCoffeeCup", origin + Vector3(0.0, 0.072, 0.0), 0.105, 0.105, mat_cream, 28)
+	cup.scale = Vector3(1.0, 1.0, 0.92)
+	_add_cylinder("TableDressingCoffeeSurface", origin + Vector3(0.0, 0.128, 0.0), 0.076, 0.006, mat_coffee, 28)
+	_add_torus("TableDressingCupHandle", origin + Vector3(0.12, 0.075, 0.0), 0.045, 0.062, mat_cream, 20)
+
+func _add_menu_card(menu_position: Vector3, yaw_degrees: float) -> void:
+	var card := _add_box("TableDressingMenuCard", menu_position, Vector3(0.32, 0.012, 0.42), mat_card_back)
+	card.rotation_degrees = Vector3(0.0, yaw_degrees, 0.0)
+	var trim := _add_box("TableDressingMenuGoldRule", menu_position + Vector3(0.0, 0.012, -0.13), Vector3(0.22, 0.008, 0.018), mat_gold)
+	trim.rotation_degrees = card.rotation_degrees
+	_add_token_label(card, "7", Vector3(0.0, 0.016, 0.02), 22, Color("#f2c268"))
+
+func _add_flower_vase(origin: Vector3) -> void:
+	var vase := _add_cylinder("TableDressingFlowerVase", origin + Vector3(0.0, 0.065, 0.0), 0.09, 0.13, mat_purple_glass, 18)
+	vase.scale = Vector3(0.82, 1.0, 0.82)
+	_add_cylinder("TableDressingVaseNeck", origin + Vector3(0.0, 0.155, 0.0), 0.045, 0.09, mat_purple_glass, 16)
+	for index in range(5):
+		var angle := TAU * float(index) / 5.0
+		var stem := _add_box("TableDressingFlowerStem_%s" % index, origin + Vector3(sin(angle) * 0.025, 0.23, cos(angle) * 0.025), Vector3(0.012, 0.16, 0.012), mat_plant_green)
+		stem.rotation_degrees = Vector3(12.0 + float(index) * 2.0, rad_to_deg(angle), 18.0)
+		var blossom := _add_cylinder("TableDressingFlowerBlossom_%s" % index, origin + Vector3(sin(angle) * 0.08, 0.315, cos(angle) * 0.08), 0.035, 0.018, mat_gold, 12)
+		blossom.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+
+func _add_low_candle(origin: Vector3) -> void:
+	_add_cylinder("TableDressingCandleSaucer", origin, 0.18, 0.014, mat_gold, 32)
+	_add_cylinder("TableDressingCandleWax", origin + Vector3(0.0, 0.075, 0.0), 0.075, 0.13, mat_candle_wax, 24)
+	var flame := _add_cylinder("TableDressingCandleFlame", origin + Vector3(0.0, 0.165, 0.0), 0.032, 0.06, mat_gold_glow, 16)
+	flame.scale = Vector3(0.72, 1.0, 0.72)
 
 func _add_token_label(parent: Node3D, text: String, label_position: Vector3, font_size: int, color: Color) -> void:
 	var label := Label3D.new()
