@@ -1,6 +1,6 @@
 # Pinaki 3D Godot Prototype
 
-Open this `godot/` folder in Godot 4.x and run `scenes/Main.tscn`.
+Open this repository folder in Godot 4.x and run `scenes/Main.tscn`.
 
 ## Prototype Controls
 
