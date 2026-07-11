@@ -271,11 +271,19 @@ func _load_music_assets() -> void:
 	if game_music != null:
 		streams["music_game"] = game_music
 
-func _load_mp3_stream(path: String) -> AudioStreamMP3:
+func _load_mp3_stream(path: String) -> AudioStream:
+	if ResourceLoader.exists(path):
+		var imported_stream: AudioStream = load(path) as AudioStream
+		if imported_stream != null:
+			if imported_stream is AudioStreamMP3:
+				(imported_stream as AudioStreamMP3).loop = true
+			return imported_stream
 	if not FileAccess.file_exists(path):
+		push_warning("Pinaki music file missing: %s" % path)
 		return null
 	var data: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	if data.is_empty():
+		push_warning("Pinaki music file is empty: %s" % path)
 		return null
 	var stream := AudioStreamMP3.new()
 	stream.data = data

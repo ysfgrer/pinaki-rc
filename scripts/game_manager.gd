@@ -1619,6 +1619,7 @@ func _build_pause_overlay(root: Control) -> void:
 	title.add_theme_color_override("font_color", Color("#fff4e6"))
 	box.add_child(title)
 	box.add_child(_pause_button("Resume", Callable(self, "_hide_pause_overlay")))
+	box.add_child(_pause_button("Settings", Callable(self, "_show_in_game_settings")))
 	box.add_child(_pause_button("Restart Round", Callable(self, "_restart_practice_round")))
 	box.add_child(_pause_button("Main Menu", Callable(self, "_pause_to_main_menu")))
 
@@ -1650,6 +1651,11 @@ func _pause_to_main_menu() -> void:
 	_hide_pause_overlay()
 	_set_menu_visible(true)
 	_show_main_menu()
+
+func _show_in_game_settings() -> void:
+	_hide_pause_overlay()
+	app_screen = AppScreen.GAME
+	_show_settings(true)
 
 func _build_discard_viewer(root: Control) -> void:
 	discard_viewer = Control.new()
@@ -1917,17 +1923,64 @@ func _meld_board_row(meld_index: int) -> Button:
 	meld_board_rows[meld_index] = button
 	return button
 
-func _mini_meld_card_label(card: Dictionary) -> Label:
-	var label := Label.new()
-	label.text = "%s %s" % [String(card.get("rank", "?")), String(CardData.SUIT_SYMBOLS.get(String(card.get("suit", "spades")), "♠"))]
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.custom_minimum_size = Vector2(36, 12)
-	label.add_theme_font_size_override("font_size", 8)
-	label.add_theme_color_override("font_color", Color("#c84d5b") if CardData.is_red_suit(card) else Color("#4a274f"))
-	label.add_theme_stylebox_override("normal", _card_button_style(false, CardData.is_pinaki(card)))
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
+func _mini_meld_card_label(card: Dictionary) -> Control:
+	return _readable_card_control(card, Vector2(36, 15), 8, 10, true)
+
+func _readable_card_control(card: Dictionary, card_size: Vector2, rank_font_size: int, suit_size: int, compact: bool) -> Control:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = card_size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _card_button_style(false, CardData.is_pinaki(card)))
+	var color: Color = Color("#c84d5b") if CardData.is_red_suit(card) else Color("#4a274f")
+	if compact:
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 1)
+		panel.add_child(row)
+		var rank := Label.new()
+		rank.text = String(card.get("rank", "?"))
+		rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rank.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		rank.add_theme_font_size_override("font_size", rank_font_size)
+		rank.add_theme_color_override("font_color", color)
+		rank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(rank)
+		var small_icon = SUIT_ICON_SCRIPT.new()
+		small_icon.custom_minimum_size = Vector2(suit_size, suit_size)
+		small_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		small_icon.setup(String(card.get("suit", "spades")), color)
+		row.add_child(small_icon)
+		return panel
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.add_theme_constant_override("separation", 0)
+	panel.add_child(box)
+	var rank_label := Label.new()
+	rank_label.text = String(card.get("rank", "?"))
+	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rank_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rank_label.add_theme_font_size_override("font_size", rank_font_size)
+	rank_label.add_theme_color_override("font_color", color)
+	rank_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rank_label)
+	var suit_icon = SUIT_ICON_SCRIPT.new()
+	suit_icon.custom_minimum_size = Vector2(suit_size, suit_size)
+	suit_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	suit_icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	suit_icon.setup(String(card.get("suit", "spades")), color)
+	box.add_child(suit_icon)
+	if CardData.is_pinaki(card):
+		var pinaki := Label.new()
+		pinaki.text = "PINAKI"
+		pinaki.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pinaki.add_theme_font_size_override("font_size", maxi(7, rank_font_size - 5))
+		pinaki.add_theme_color_override("font_color", Color("#c84d5b"))
+		pinaki.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(pinaki)
+	return panel
 
 func _on_meld_board_meld_pressed(meld_index: int) -> void:
 	if extend_target_mode:
@@ -2105,14 +2158,7 @@ func _show_meld_zoom(meld: Dictionary) -> void:
 	var cards: Array[Dictionary] = []
 	cards.assign(meld.get("cards", []))
 	for card in cards:
-		var label := Label.new()
-		label.text = _hand_card_text(card)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.custom_minimum_size = Vector2(48, 78)
-		label.add_theme_font_size_override("font_size", 13)
-		label.add_theme_color_override("font_color", Color("#c84d5b") if CardData.is_red_suit(card) else Color("#4a274f"))
-		label.add_theme_stylebox_override("normal", _card_button_style(false, CardData.is_pinaki(card)))
-		row.add_child(label)
+		row.add_child(_readable_card_control(card, Vector2(48, 78), 13, 20, false))
 	meld_zoom_overlay.visible = true
 
 func _show_player_meld_zoom(seat_index: int) -> void:
@@ -2141,14 +2187,7 @@ func _show_player_meld_zoom(seat_index: int) -> void:
 		var cards: Array[Dictionary] = []
 		cards.assign(seat_melds[meld_index].get("cards", []))
 		for card in cards:
-			var label := Label.new()
-			label.text = _hand_card_text(card)
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.custom_minimum_size = Vector2(44, 70)
-			label.add_theme_font_size_override("font_size", 12)
-			label.add_theme_color_override("font_color", Color("#c84d5b") if CardData.is_red_suit(card) else Color("#4a274f"))
-			label.add_theme_stylebox_override("normal", _card_button_style(false, CardData.is_pinaki(card)))
-			row.add_child(label)
+			row.add_child(_readable_card_control(card, Vector2(44, 70), 12, 18, false))
 	var close_button := _pause_button("Close", Callable(self, "_hide_meld_zoom"))
 	box.add_child(close_button)
 	_focus_camera(_seat_focus_target(seat_index))
@@ -2367,15 +2406,7 @@ func _play_meld_open_feedback(text: String, cards: Array[Dictionary], seat_index
 	box.add_child(row)
 	var ordered_cards: Array[Dictionary] = _ordered_meld_cards(cards)
 	for card in ordered_cards:
-		var label := Label.new()
-		label.text = _hand_card_text(card)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.custom_minimum_size = Vector2(48, 78)
-		label.add_theme_font_size_override("font_size", 13)
-		label.add_theme_color_override("font_color", Color("#c84d5b") if CardData.is_red_suit(card) else Color("#4a274f"))
-		label.add_theme_stylebox_override("normal", _card_button_style(false, CardData.is_pinaki(card)))
-		row.add_child(label)
+		row.add_child(_readable_card_control(card, Vector2(48, 78), 13, 20, false))
 	_burst_sparkles(Vector2(0.5, 0.42))
 	var tween := create_tween().set_parallel(true)
 	box.scale = Vector2(0.88, 0.88)
@@ -2484,22 +2515,7 @@ func _build_audio_hooks() -> void:
 func _show_splash() -> void:
 	if audio_manager != null:
 		audio_manager.play_menu_music()
-	app_screen = AppScreen.SPLASH
-	screen_manager.change_to("splash")
-	_clear_menu()
-	_set_menu_visible(true)
-	var box := _screen_box("PINAKI ✦", "Play • Meld • Win")
-	_add_spacer(box, 16)
-	var pinaki_card := Label.new()
-	pinaki_card.text = "2♦\nPİNAKİ"
-	pinaki_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pinaki_card.add_theme_font_size_override("font_size", 44)
-	pinaki_card.add_theme_color_override("font_color", Color("#f2c268"))
-	box.add_child(pinaki_card)
-	_add_spacer(box, 16)
-	box.add_child(_menu_button("QUICK PLAY", "Start a local bot game", true, Callable(self, "_show_quick_play_setup")))
-	box.add_child(_menu_button("HOW TO PLAY", "Quick custom Pinaki rules", false, Callable(self, "_show_mode_info")))
-	_pulse_control(pinaki_card)
+	_show_main_menu()
 
 func _show_main_menu() -> void:
 	if audio_manager != null:
@@ -2508,24 +2524,81 @@ func _show_main_menu() -> void:
 	screen_manager.change_to("main_menu")
 	_clear_menu()
 	_set_menu_visible(true)
-	var box := _screen_box("PINAKI", "Local bot prototype")
-	box.add_child(_menu_button("QUICK PLAY", "Choose 1, 2, or 3 opponents", true, Callable(self, "_show_quick_play_setup")))
-	box.add_child(_menu_button("HOW TO PLAY", "Rules and controls", false, Callable(self, "_show_mode_info")))
-	box.add_child(_menu_button("SETTINGS", "Match Length: %s rounds" % session_config.match_rounds, false, Callable(self, "_show_settings")))
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 26)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	menu_root.add_child(margin)
 
-func _show_settings() -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.12, 0.06, 0.16, 0.94), 24))
+	margin.add_child(panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 10)
+	box.add_child(top_bar)
+	var avatar := Label.new()
+	avatar.text = "P"
+	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	avatar.custom_minimum_size = Vector2(48, 48)
+	avatar.add_theme_font_size_override("font_size", 22)
+	avatar.add_theme_color_override("font_color", Color("#fff4e6"))
+	avatar.add_theme_stylebox_override("normal", _panel_style(Color("#6b48bc"), 24))
+	top_bar.add_child(avatar)
+	var profile := Label.new()
+	profile.text = "YSFGRER\nLevel 12"
+	profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile.add_theme_font_size_override("font_size", 13)
+	profile.add_theme_color_override("font_color", Color("#fff4e6"))
+	top_bar.add_child(profile)
+	var gear := _small_button("Settings", Callable(self, "_show_settings"))
+	top_bar.add_child(gear)
+
+	_add_spacer(box, 18)
+	var logo := Label.new()
+	logo.text = "Pinaki"
+	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	logo.add_theme_font_size_override("font_size", 54)
+	logo.add_theme_color_override("font_color", Color("#f7c6d7"))
+	logo.add_theme_color_override("font_shadow_color", Color("#6b48bc"))
+	logo.add_theme_constant_override("shadow_offset_x", 2)
+	logo.add_theme_constant_override("shadow_offset_y", 3)
+	box.add_child(logo)
+	var subtitle := Label.new()
+	subtitle.text = "101 Card Game"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 13)
+	subtitle.add_theme_color_override("font_color", Color("#f2c268"))
+	box.add_child(subtitle)
+	_add_spacer(box, 22)
+	box.add_child(_menu_button("QUICK PLAY", "Start a cozy local match", true, Callable(self, "_show_quick_play_setup")))
+	box.add_child(_menu_button("HOW TO PLAY", "Learn Pinaki rules", false, Callable(self, "_show_mode_info")))
+	box.add_child(_menu_button("SETTINGS", "Music, ambience, SFX", false, Callable(self, "_show_settings")))
+	_add_spacer(box, 8)
+	var footer := Label.new()
+	footer.text = "Home"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_color_override("font_color", Color("#f2c268"))
+	box.add_child(footer)
+
+func _show_settings(in_game: bool = false) -> void:
 	_clear_menu()
 	_set_menu_visible(true)
-	var box := _screen_box("SETTINGS", "Before match start")
-	box.add_child(_section_label("Match Length"))
-	for rounds in [6, 8, 11]:
-		box.add_child(_selection_button("%s" % rounds, "ROUNDS", session_config.match_rounds == rounds, Callable(self, "_select_menu_match_length").bind(rounds)))
+	var box := _screen_box("SETTINGS", "Audio settings" if in_game else "Before match start")
 	box.add_child(_section_label("Audio"))
 	if audio_manager != null:
 		box.add_child(_volume_row("Master Volume", "master", audio_manager.master_volume))
 		box.add_child(_volume_row("Music Volume", "music", audio_manager.music_volume))
 		box.add_child(_volume_row("Ambience Volume", "ambience", audio_manager.ambience_volume))
 		box.add_child(_volume_row("Sound Effects Volume", "sfx", audio_manager.sfx_volume))
+		box.add_child(_volume_row("UI Volume", "ui", audio_manager.ui_volume))
 		box.add_child(_volume_row("Character Voices", "reactions", audio_manager.reaction_volume))
 		var mute_row := HBoxContainer.new()
 		var mute_label := Label.new()
@@ -2541,7 +2614,21 @@ func _show_settings() -> void:
 		)
 		mute_row.add_child(mute_box)
 		box.add_child(mute_row)
-	box.add_child(_back_button(Callable(self, "_show_main_menu")))
+	box.add_child(_section_label("Match Length"))
+	if in_game:
+		var locked := Label.new()
+		locked.text = "%s rounds - locked during active match" % session_config.match_rounds
+		locked.add_theme_color_override("font_color", Color("#fff4e6"))
+		box.add_child(locked)
+	else:
+		for rounds in [6, 8, 11]:
+			box.add_child(_selection_button("%s" % rounds, "ROUNDS", session_config.match_rounds == rounds, Callable(self, "_select_menu_match_length").bind(rounds)))
+	box.add_child(_back_button(Callable(self, "_return_from_game_settings") if in_game else Callable(self, "_show_main_menu")))
+
+func _return_from_game_settings() -> void:
+	_clear_menu()
+	app_screen = AppScreen.GAME
+	_set_menu_visible(false)
 
 func _volume_row(label_text: String, kind: String, value: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -2569,7 +2656,7 @@ func _select_menu_match_length(rounds: int) -> void:
 		_toast("Match length is locked during an active match.")
 		return
 	session_config.match_rounds = rounds
-	_show_settings()
+	_show_settings(false)
 
 func _show_quick_play_setup() -> void:
 	app_screen = AppScreen.MAIN_MENU
@@ -2915,7 +3002,7 @@ func _clear_menu() -> void:
 func _set_menu_visible(should_show: bool) -> void:
 	menu_canvas.visible = should_show
 	if gameplay_canvas != null:
-		gameplay_canvas.visible = not should_show
+		gameplay_canvas.visible = not should_show or app_screen == AppScreen.GAME
 
 func _screen_box(title: String, subtitle: String) -> VBoxContainer:
 	var margin := MarginContainer.new()
